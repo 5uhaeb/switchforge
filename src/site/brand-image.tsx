@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { siteConfig } from '@/site.config';
 import { s } from '@/strings/site/pages';
 
-const TEAL = '#6552ad';
+const BRAND_VIOLET = '#6552ad';
 
 /**
  * The site mark as a PNG at any size, for touch icons and the web manifest.
@@ -29,7 +29,7 @@ export function iconResponse(
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: edgeToEdge ? TEAL : 'transparent',
+        background: edgeToEdge ? BRAND_VIOLET : 'transparent',
       }}
     >
       <div
@@ -37,7 +37,7 @@ export function iconResponse(
           width: tile,
           height: tile,
           borderRadius: radius,
-          background: TEAL,
+          background: BRAND_VIOLET,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

@@ -21,6 +21,7 @@ export default defineTool({
     'btoa',
   ],
   related: [
+    'code/base64-decoder',
     'code/jwt-decoder',
     'code/json-formatter',
     'security/hash-generator',

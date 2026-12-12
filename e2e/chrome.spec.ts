@@ -517,8 +517,8 @@ test.describe('page frame', () => {
     expect(pixels.size).toEqual([180, 180]);
     for (const [r, g, b, a] of pixels.points) {
       expect(a).toBe(255);
-      // The mark's teal, #0b7c78, give or take colour management.
-      expect(Math.abs(r! - 0x0b) + Math.abs(g! - 0x7c) + Math.abs(b! - 0x78)).toBeLessThan(12);
+      // The mark's violet, #6552ad, give or take colour management.
+      expect(Math.abs(r! - 0x65) + Math.abs(g! - 0x52) + Math.abs(b! - 0xad)).toBeLessThan(12);
     }
   });
 
