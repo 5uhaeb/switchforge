@@ -22,6 +22,10 @@ env:
 
 jobs:
   audit:
+    name: Functional QA and scan collection
+    outputs:
+      zap_exit: ${{ steps.zap.outputs.exit_code }}
+      zap_report_valid: ${{ steps.zap.outputs.report_valid }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -29,6 +33,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - name: Test the security evidence reviewer
+        run: node --test qa/zap-review.test.mjs
       - run: pnpm build
       - uses: ./.github/actions/playwright
         with:
@@ -57,6 +63,7 @@ jobs:
           uploadArtifacts: false
           temporaryPublicStorage: false
       - name: ZAP passive security baseline
+        id: zap
         if: always() && steps.catalog.outcome != 'skipped'
         run: |
           mkdir -p qa-results/zap
@@ -66,8 +73,12 @@ jobs:
           result=$?
           set -e
           echo "ZAP exit code: $result" | tee qa-results/zap/status.txt
-          # 2 means findings requiring review; preserve the report and fail the gate.
-          exit "$result"
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          # Codes 1 and 2 mean the scanner completed with findings. The separate
+          # security job retains the original strict exit-code gate.
+          if [ "$result" -gt 2 ]; then exit "$result"; fi
+          node qa/zap-review.mjs qa-results/zap/report.json > qa-results/zap/review.md
+          echo "report_valid=true" >> "$GITHUB_OUTPUT"
       - name: Generate Playwright Test Agent definitions
         if: always() && steps.catalog.outcome != 'skipped'
         run: pnpm exec playwright init-agents --loop=codex
@@ -75,6 +86,7 @@ jobs:
         if: always()
         run: |
           if [ -f qa-results/catalog.md ]; then cat qa-results/catalog.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f qa-results/zap/review.md ]; then cat qa-results/zap/review.md >> "$GITHUB_STEP_SUMMARY"; fi
           echo 'See the independent QA artifact for detailed reports. AI agents were not executed.' >> "$GITHUB_STEP_SUMMARY"
       - name: Upload reports
         if: always()
@@ -88,3 +100,20 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
+
+  security:
+    name: Security release gate
+    runs-on: ubuntu-latest
+    needs: audit
+    if: always()
+    steps:
+      - name: Require a valid report and clean ZAP exit
+        env:
+          ZAP_EXIT: ${{ needs.audit.outputs.zap_exit }}
+          ZAP_REPORT_VALID: ${{ needs.audit.outputs.zap_report_valid }}
+        run: |
+          if [ "$ZAP_REPORT_VALID" != true ] || [ "$ZAP_EXIT" != 0 ]; then
+            echo "::error::Security gate blocked: ZAP exit ${ZAP_EXIT:-missing}; see raw report and evidence review."
+            exit 1
+          fi
+          echo 'Security baseline passed.'

@@ -8,8 +8,10 @@ files are required for the default checks.
 - Playwright: executes functional checks for the directory and editing studios;
   existing smoke tests include axe accessibility assertions.
 - Lighthouse CI: audits four representative pages, stores reports as artifacts.
-- OWASP ZAP: passive baseline against the local build only. Warnings are surfaced
-  in reports, not silently treated as certification.
+- OWASP ZAP: passive baseline against the local build only. The functional QA
+  job collects the raw scan and an evidence review. A separate security release
+  gate requires a valid report and exit code zero; scanner findings cannot turn
+  the overall workflow green. The reviewer is informational only.
 - Playwright Test Agents: generate Codex-compatible agent definitions using
   `pnpm exec playwright init-agents --loop=codex`. Agent execution requires an
   AI client; definitions alone are not autonomous QA.
