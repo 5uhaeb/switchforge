@@ -49,7 +49,7 @@ it('frees the canvas the photo was drawn on once it is encoded', async () => {
   const result = await readReceipt(photo(), new AbortController().signal, () => undefined);
   expect(result.text).toBe('TOTAL 1.00');
   expect(canvases).toHaveLength(1);
-  expect(canvases[0]).toEqual({ width: 1, height: 1 });
+  expect(canvases[0]).toEqual({ width: 0, height: 0 });
 });
 
 it('frees the canvas when encoding fails too', async () => {
@@ -58,5 +58,5 @@ it('frees the canvas when encoding fails too', async () => {
   await expect(
     readReceipt(photo(), new AbortController().signal, () => undefined),
   ).rejects.toThrow();
-  expect(canvases[0]).toEqual({ width: 1, height: 1 });
+  expect(canvases[0]).toEqual({ width: 0, height: 0 });
 });

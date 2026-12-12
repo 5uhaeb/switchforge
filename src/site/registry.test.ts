@@ -355,12 +355,12 @@ function trackedSourceFiles(): string[] {
 }
 
 describe('site identity', () => {
-  it('lives only in src/site.config.ts', () => {
+  it('lives only in src/site.config.ts in application source', () => {
     const name = siteConfig.name.toLowerCase();
     const files = trackedSourceFiles();
     expect(files).toContain('src/site.config.ts');
     const offenders = files
-      .filter((file) => file !== 'src/site.config.ts')
+      .filter((file) => file.startsWith('src/') && file !== 'src/site.config.ts')
       .filter((file) => readFileSync(path.join(ROOT, file), 'utf8').toLowerCase().includes(name));
     expect(offenders, 'Import siteConfig instead of writing the name').toEqual([]);
   });

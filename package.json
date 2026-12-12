@@ -1,15 +1,15 @@
 {
-  "name": "openjellykit",
+  "name": "switchforge",
   "version": "0.1.0",
   "description": "A private, offline-capable static web application of 800+ browser-only tools for PDFs, images, audio, video, code, data, text, design, calculators, security, business, social, and files.",
   "license": "MIT",
-  "homepage": "https://www.openjellykit.com",
+  "homepage": "https://switchforge-tools.vercel.app",
   "repository": {
     "type": "git",
-    "url": "https://github.com/OpenJellyKit/openjellykit.git"
+    "url": "https://github.com/5uhaeb/switchforge.git"
   },
   "bugs": {
-    "url": "https://github.com/OpenJellyKit/openjellykit/issues"
+    "url": "https://github.com/5uhaeb/switchforge/issues"
   },
   "private": true,
   "type": "module",
