@@ -324,12 +324,17 @@ export default function HomePage() {
               <ArrowRight aria-hidden="true" className="size-3.5" />
             </Link>
           </div>
-          <ul data-category-cards=""
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul
+            data-category-cards=""
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          >
             {categories.map((category) => {
               const count = toolsInCategory(category.id).length;
               return (
-                <li key={category.id} className="flex min-w-0 rounded-xl border border-line bg-surface shadow-lift">
+                <li
+                  key={category.id}
+                  className="flex min-w-0 rounded-xl border border-line bg-surface shadow-lift"
+                >
                   <Link
                     href={`/${category.id}/`}
                     className="group flex min-w-0 flex-1 items-start gap-3.5 rounded-xl p-4 shade hover:bg-accent-soft focus-visible:-outline-offset-2 sm:p-5"

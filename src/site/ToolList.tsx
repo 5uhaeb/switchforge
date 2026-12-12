@@ -48,7 +48,10 @@ export function ToolList({
       )}
     >
       {tools.map((tool) => (
-        <li key={`${tool.category}/${tool.slug}`} className="@container flex min-w-0 rounded-lg border border-line bg-surface shadow-lift">
+        <li
+          key={`${tool.category}/${tool.slug}`}
+          className="@container flex min-w-0 rounded-lg border border-line bg-surface shadow-lift"
+        >
           <Link
             href={toolPath(tool)}
             carriesTitle={carriesTitles}
