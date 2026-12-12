@@ -33,7 +33,9 @@ export default function JsonStudio() {
   const filtered = useMemo(
     () =>
       (nodes ?? []).filter((n) =>
-        (n.name + ' ' + n.preview + ' ' + n.type).toLowerCase().includes(query.trim().toLowerCase()),
+        (n.name + ' ' + n.preview + ' ' + n.type)
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
       ),
     [nodes, query],
   );
@@ -163,8 +165,16 @@ export default function JsonStudio() {
             disabled={!nodes || busy}
           />
         </div>
-        {busy ? <p role="status" className="text-sm text-ink-soft">{s.busy}</p> : null}
-        {error ? <p role="alert" className="text-sm text-ink">{error}</p> : null}
+        {busy ? (
+          <p role="status" className="text-sm text-ink-soft">
+            {s.busy}
+          </p>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-sm text-ink">
+            {error}
+          </p>
+        ) : null}
       </Card>
       {nodes ? (
         <div className="grid min-w-0 gap-3 lg:grid-cols-2">
@@ -182,7 +192,9 @@ export default function JsonStudio() {
                 }}
               />
             </label>
-            <p role="status" className="text-sm text-ink-soft">{s.count(filtered.length)}</p>
+            <p role="status" className="text-sm text-ink-soft">
+              {s.count(filtered.length)}
+            </p>
             <ul className="max-h-96 min-w-0 overflow-auto rounded-lg border border-line">
               {filtered.slice(current * PAGE, (current + 1) * PAGE).map((node) => (
                 <li key={node.from}>

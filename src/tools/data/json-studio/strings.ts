@@ -8,7 +8,8 @@ export const s = defineStrings('data/json-studio', {
   file: 'Open JSON file',
   hint: 'Up to 1 MB and 3,000 tree nodes. Values stay exactly as written.',
   invalid: 'Invalid JSON. Correct the source before building a tree.',
-  tooMany: 'This document has more than 3,000 tree nodes. Use the JSON Formatter for larger documents.',
+  tooMany:
+    'This document has more than 3,000 tree nodes. Use the JSON Formatter for larger documents.',
   readError: 'Could not read the JSON file.',
   search: 'Find nodes',
   tree: 'JSON tree',
