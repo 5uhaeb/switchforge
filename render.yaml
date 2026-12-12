@@ -1,0 +1,52 @@
+services:
+  - type: web
+    runtime: static
+    name: switchforge-tools
+    branch: main
+    buildCommand: npm install --global pnpm@11.0.0 && pnpm install --frozen-lockfile && pnpm build
+    staticPublishPath: ./out
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: NEXT_PUBLIC_ANALYTICS
+        value: "false"
+      - key: NEXT_PUBLIC_ERROR_REPORTS
+        value: "false"
+      - key: NEXT_PUBLIC_ALLOW_INDEXING
+        value: "false"
+      - key: NEXT_PUBLIC_SITE_URL
+        value: "https://switchforge-tools.vercel.app"
+    headers:
+      - path: "/*"
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+      - path: "/*"
+        name: Cross-Origin-Opener-Policy
+        value: "same-origin"
+      - path: "/*"
+        name: Cross-Origin-Resource-Policy
+        value: "same-origin"
+      - path: "/*"
+        name: X-Content-Type-Options
+        value: "nosniff"
+      - path: "/*"
+        name: X-Frame-Options
+        value: "DENY"
+      - path: "/*"
+        name: Referrer-Policy
+        value: "no-referrer"
+      - path: "/*"
+        name: Permissions-Policy
+        value: "accelerometer=(), autoplay=(self), bluetooth=(), camera=(self), clipboard-read=(self), clipboard-write=(self), display-capture=(self), fullscreen=(self), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(self), midi=(), payment=(), serial=(), usb=(), xr-spatial-tracking=()"
+      - path: "/*"
+        name: Strict-Transport-Security
+        value: "max-age=63072000; includeSubDomains; preload"
+      - path: "/_next/static/*"
+        name: Cache-Control
+        value: "public, max-age=31536000, immutable"
+      - path: "/vendor/*"
+        name: Cache-Control
+        value: "public, max-age=86400, stale-while-revalidate=604800"
+      - path: "/sw.js"
+        name: Cache-Control
+        value: "no-cache"

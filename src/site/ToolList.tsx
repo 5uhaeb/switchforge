@@ -13,8 +13,7 @@ const TITLE_SHARE = { [TITLE_MOVE]: TITLE_MOVE, default: 'none' };
 export type ToolListItem = Pick<ResolvedTool, 'slug' | 'category' | 'title' | 'description'>;
 
 /**
- * A dense index of tools: hairline-ruled cells rather than cards, so a
- * category with fifty tools still scans quickly.
+ * A compact card grid with visible boundaries and consistent focus targets.
  */
 export function ToolList({
   tools,
@@ -43,17 +42,17 @@ export function ToolList({
   return (
     <ul
       className={cx(
-        'grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line shadow-lift grid-ruled',
+        'grid grid-cols-1 gap-2.5',
         columns === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2',
         className,
       )}
     >
       {tools.map((tool) => (
-        <li key={`${tool.category}/${tool.slug}`} className="@container flex min-w-0 bg-surface">
+        <li key={`${tool.category}/${tool.slug}`} className="@container flex min-w-0 rounded-lg border border-line bg-surface shadow-lift">
           <Link
             href={toolPath(tool)}
             carriesTitle={carriesTitles}
-            className="group go-arrow flex min-w-0 flex-1 flex-col gap-1 px-4 py-3.5 shade hover:bg-accent-soft focus-visible:-outline-offset-2 active:bg-accent-soft"
+            className="group go-arrow flex min-w-0 flex-1 flex-col gap-1 rounded-lg px-4 py-3.5 shade hover:bg-accent-soft focus-visible:-outline-offset-2 active:bg-accent-soft"
           >
             <span className="flex items-center gap-2 pr-4">
               {showCategory ? <CategoryDot id={tool.category} /> : null}
