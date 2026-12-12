@@ -84,7 +84,7 @@ test('the sample opens on a waveform with the first 30 seconds selected and the 
   await expect(page.getByRole('switch', { name: 'Loop' })).not.toBeChecked();
 
   // The waveform is really drawn: the canvas holds more than one color of pixel.
-  const painted = await page
+  const painted = () => page
     .getByRole('img', { name: 'Waveform of sample-chime.wav' })
     .evaluate((canvas: HTMLCanvasElement) => {
       const context = canvas.getContext('2d');
@@ -94,8 +94,8 @@ test('the sample opens on a waveform with the first 30 seconds selected and the 
       for (let index = 3; index < data.length; index += 4) if ((data[index] ?? 0) > 0) filled += 1;
       return filled / (data.length / 4);
     });
-  expect(painted).toBeGreaterThan(0.02);
-  expect(painted).toBeLessThan(0.9);
+  await expect.poll(painted).toBeGreaterThan(0.02);
+  expect(await painted()).toBeLessThan(0.9);
   watch.assertClean();
 });
 

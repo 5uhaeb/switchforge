@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { createBuildReader } from '../scripts/lib/build-output.mjs';
 import { analyticsBuild, OUT, openTool, watchPage } from './support';
 
 /*
@@ -118,16 +119,17 @@ test.describe('page-view counting is off in this build', () => {
 test.describe('page-view counting is on in this build', () => {
   test.skip(!analyticsBuild, 'this build has counting switched off (run pnpm e2e:analytics)');
 
-  test('every page carries the counter code', () => {
-    const html = readFileSync(path.join(OUT, 'index.html'), 'utf8');
-    const scripts = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]!);
-    const carriers = scripts.filter((src) =>
-      readFileSync(path.join(OUT, src), 'utf8').includes(SCRIPT_PATH),
+  test('the home and tool pages can load the same counter code lazily', () => {
+    const build = createBuildReader(OUT);
+    const home = build.staticPage('');
+    const tool = build.toolPage('calc', 'unit-converter');
+    const carriers = home.lazy.filter(
+      (src: string) => src.endsWith('.js') && build.read(src).includes(SCRIPT_PATH),
     );
     expect(carriers).toHaveLength(1);
-    // The same chunk is in the layout, so it is on tool pages too.
-    const toolHtml = readFileSync(path.join(OUT, 'calc/unit-converter/index.html'), 'utf8');
-    expect(toolHtml).toContain(carriers[0]);
+    expect(tool.lazy).toContain(carriers[0]);
+    expect(home.scripts).not.toContain(carriers[0]);
+    expect(tool.scripts).not.toContain(carriers[0]);
   });
 
   test('injects the first-party script once, with the hook queued before any page view', async ({

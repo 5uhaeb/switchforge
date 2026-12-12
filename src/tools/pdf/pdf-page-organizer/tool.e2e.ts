@@ -520,7 +520,7 @@ test('turns away what is not a PDF without losing the pages already there', asyn
     'notes.pdf could not be read as a PDF.',
   );
   await expect(cells(page)).toHaveCount(2);
-  await button(page, 'Dismiss').click();
+  await page.getByRole('main').getByRole('alert').getByRole('button', { name: 'Dismiss' }).click();
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
 });
 

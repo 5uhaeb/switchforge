@@ -32,13 +32,13 @@ export const OUT = path.resolve(import.meta.dirname, '..', 'out');
 
 /**
  * True when out/ was built with page-view counting compiled in. The counter
- * lives in the layout, so the home page loads the chunk that names its script.
+ * is lazy-loaded by the layout. The exported privacy page records the build flag.
  */
 export const analyticsBuild: boolean = (() => {
-  const html = readFileSync(path.join(OUT, 'index.html'), 'utf8');
-  return [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].some((match) =>
-    readFileSync(path.join(OUT, match[1]!), 'utf8').includes('/_vercel/insights/'),
-  );
+  const html = readFileSync(path.join(OUT, 'privacy', 'index.html'), 'utf8');
+  const flag = /data-analytics="(on|off)"/.exec(html)?.[1];
+  if (!flag) throw new Error('The build does not declare its analytics setting.');
+  return flag === 'on';
 })();
 
 /**
