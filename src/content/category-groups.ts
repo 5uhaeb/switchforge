@@ -473,6 +473,7 @@ export const categoryGroups: Readonly<Record<CategoryId, readonly CategoryGroup[
       id: 'csv',
       label: 'Clean & reshape CSV',
       tools: [
+        'csv-studio',
         'csv-cleaner',
         'csv-sort-filter',
         'csv-formatter',
