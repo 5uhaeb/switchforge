@@ -40,6 +40,8 @@ function clusters(text: string): number {
  * CR LF pair, so the rest is counted directly.
  */
 export function charCount(text: string): number {
+  // Printable ASCII and Latin-1 have one grapheme per code unit.
+  if (/^[\x20-\x7e\xa0-\xff]*$/.test(text)) return text.length;
   const length = text.length;
   let count = 0;
   let index = 0;

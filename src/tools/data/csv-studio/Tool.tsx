@@ -7,6 +7,7 @@ import {
   DownloadButton,
   Dropzone,
   ToolLayout,
+  useFieldValues,
   useInputLimits,
   useToolRuntime,
   useToolTextTarget,
@@ -21,10 +22,10 @@ import {
   parseTable,
   removeColumn,
   removeRow,
-  type Delimiter,
   type Table,
 } from './logic';
 import { s } from './strings';
+import { delimiters, fields, type Options } from './options';
 
 const PAGE = 20;
 const FIELD = 'min-w-0 rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink';
@@ -35,13 +36,12 @@ export default function CsvStudio() {
   const runtime = useToolRuntime();
   const { checkText, checkTextFile } = useInputLimits();
   const [source, setSource] = useState('');
-  const [delimiter, setDelimiter] = useState<Delimiter>('');
+  const { values, set } = useFieldValues(fields);
   const [history, setHistory] = useState<History | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
-  const [safe, setSafe] = useState(true);
   const sequence = useRef(0);
   const table = history?.table;
   const matches = useMemo(() => (table ? matchingRows(table, query) : []), [table, query]);
@@ -89,7 +89,7 @@ export default function CsvStudio() {
     setBusy(true);
     setError('');
     try {
-      const parsed = await parseTable(source, delimiter);
+      const parsed = await parseTable(source, delimiters[values.delimiter]);
       if (sequence.current !== request) return;
       setHistory({ table: parsed, past: [] });
       setQuery('');
@@ -144,15 +144,15 @@ export default function CsvStudio() {
           <label className="flex flex-col gap-1 text-sm text-ink-soft">
             {s.delimiter}
             <select
-              value={delimiter}
+              value={values.delimiter}
               className={FIELD}
-              onChange={(event) => setDelimiter(event.target.value as Delimiter)}
+              onChange={(event) => set('delimiter', event.target.value as Options['delimiter'])}
             >
-              <option value="">{s.auto}</option>
-              <option value=",">{s.comma}</option>
-              <option value="\t">{s.tab}</option>
-              <option value=";">{s.semicolon}</option>
-              <option value="|">{s.pipe}</option>
+              <option value="auto">{s.auto}</option>
+              <option value="comma">{s.comma}</option>
+              <option value="tab">{s.tab}</option>
+              <option value="semicolon">{s.semicolon}</option>
+              <option value="pipe">{s.pipe}</option>
             </select>
           </label>
           <Button variant="secondary" onClick={() => receive(s.sample)}>
@@ -305,8 +305,8 @@ export default function CsvStudio() {
           <label className="flex items-start gap-2 text-sm text-ink">
             <input
               type="checkbox"
-              checked={safe}
-              onChange={(event) => setSafe(event.target.checked)}
+              checked={values.safe}
+              onChange={(event) => set('safe', event.target.checked)}
               className="mt-1"
             />
             {s.safeExport}
@@ -316,7 +316,7 @@ export default function CsvStudio() {
             filename="edited.csv"
             type="text/csv"
             label={s.export}
-            content={() => exportTable(table, safe)}
+            content={() => exportTable(table, values.safe)}
           />
         </Card>
       ) : (
