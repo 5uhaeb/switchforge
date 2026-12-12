@@ -495,6 +495,7 @@ export const categoryGroups: Readonly<Record<CategoryId, readonly CategoryGroup[
       id: 'json',
       label: 'JSON & XML',
       tools: [
+        'json-studio',
         'json-validator',
         'json-minifier',
         'json-diff',
