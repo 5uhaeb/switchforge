@@ -38,7 +38,12 @@ async function worker() {
       const checks = {
         status: response.status === 200,
         html: (response.headers.get('content-type') ?? '').includes('text/html'),
-        csp: Boolean(response.headers.get('content-security-policy')),
+        csp: (response.headers.get('content-security-policy') ?? '').includes(
+          "script-src-attr 'none'",
+        ),
+        isolation: response.headers.get('cross-origin-embedder-policy') === 'require-corp',
+        opener: response.headers.get('cross-origin-opener-policy') === 'same-origin',
+        cache: (response.headers.get('cache-control') ?? '').includes('no-cache'),
         nosniff: response.headers.get('x-content-type-options') === 'nosniff',
         frame: response.headers.get('x-frame-options')?.toUpperCase() === 'DENY',
       };

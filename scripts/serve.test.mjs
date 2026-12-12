@@ -40,6 +40,19 @@ describe('createHeaderResolver', () => {
     }
   });
 
+  it('applies script-attribute restrictions, isolation and explicit cache lifetimes', () => {
+    const headersFor = createHeaderResolver();
+    const page = headersFor('/');
+    expect(page['Content-Security-Policy']).toContain("script-src-attr 'none'");
+    expect(page['Cross-Origin-Embedder-Policy']).toBe('require-corp');
+    expect(page['Cross-Origin-Opener-Policy']).toBe('same-origin');
+    expect(page['Cache-Control']).toBe('no-cache, max-age=0, must-revalidate');
+    expect(headersFor('/_next/static/chunks/main.js')['Cache-Control']).toBe(
+      'public, max-age=31536000, immutable',
+    );
+    expect(headersFor('/sw.js')['Cache-Control']).toBe('no-cache');
+  });
+
   it('bounds the memoisation table to maxEntries', () => {
     const rules = loadHeaderRules();
     const cached = createHeaderResolver(rules, { maxEntries: 2 });
