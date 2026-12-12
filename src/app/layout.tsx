@@ -30,7 +30,7 @@ import { s } from '@/strings/site/pages';
  */
 const SiteAnalytics =
   process.env.NEXT_PUBLIC_ANALYTICS === 'true'
-    ? (await import('@/site/SiteAnalytics')).SiteAnalytics
+    ? (await import('@/site/SiteAnalyticsMount')).SiteAnalyticsMount
     : null;
 
 export const metadata: Metadata = rootMetadata;
