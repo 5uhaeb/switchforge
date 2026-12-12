@@ -1,0 +1,90 @@
+name: Independent QA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independent-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  NEXT_PUBLIC_ANALYTICS: 'false'
+  NEXT_PUBLIC_ERROR_REPORTS: 'false'
+  NEXT_PUBLIC_ALLOW_INDEXING: 'false'
+  NEXT_PUBLIC_SITE_URL: https://switchforge-tools.vercel.app
+  NODE_OPTIONS: '--max-old-space-size=6144'
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+      - name: Start isolated static server
+        run: |
+          mkdir -p qa-results
+          pnpm serve --port 4173 > qa-results/server.log 2>&1 &
+          for attempt in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:4173/tools.json >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Discover and audit every route
+        id: catalog
+        run: node qa/catalog.mjs
+      - name: Independent functional regression checks
+        if: always() && steps.catalog.outcome != 'skipped'
+        run: |
+          pnpm exec playwright test e2e/directory-browser.spec.ts src/tools/data/csv-studio/tool.e2e.ts src/tools/data/json-studio/tool.e2e.ts --project=desktop-light --project=phone-dark --reporter=json > qa-results/playwright.json
+      - name: Lighthouse performance and accessibility
+        if: always() && steps.catalog.outcome != 'skipped'
+        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18
+        with:
+          configPath: qa/lighthouserc.json
+          uploadArtifacts: false
+          temporaryPublicStorage: false
+      - name: ZAP passive security baseline
+        if: always() && steps.catalog.outcome != 'skipped'
+        run: |
+          mkdir -p qa-results/zap
+          chmod 777 qa-results/zap
+          set +e
+          docker run --rm --network host -v "$PWD/qa-results/zap:/zap/wrk/:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:4173/ -m 1 -T 5 -r report.html -J report.json
+          result=$?
+          set -e
+          echo "ZAP exit code: $result" | tee qa-results/zap/status.txt
+          # 2 means findings requiring review; preserve the report and fail the gate.
+          exit "$result"
+      - name: Generate Playwright Test Agent definitions
+        if: always() && steps.catalog.outcome != 'skipped'
+        run: pnpm exec playwright init-agents --loop=codex
+      - name: Publish QA summary
+        if: always()
+        run: |
+          if [ -f qa-results/catalog.md ]; then cat qa-results/catalog.md >> "$GITHUB_STEP_SUMMARY"; fi
+          echo 'See the independent QA artifact for detailed reports. AI agents were not executed.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: independent-qa
+          path: |
+            qa-results/
+            test-results/
+            .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

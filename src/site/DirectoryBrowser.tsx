@@ -68,6 +68,7 @@ export function DirectoryBrowser({
             {s.category}
             <select
               className={FIELD}
+              aria-label={s.category}
               value={category}
               onChange={(event) => {
                 setCategory(event.target.value);
@@ -86,6 +87,7 @@ export function DirectoryBrowser({
             {s.kind}
             <select
               className={FIELD}
+              aria-label={s.kind}
               value={kind}
               onChange={(event) => {
                 setKind(event.target.value as DirectoryKind);
