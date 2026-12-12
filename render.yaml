@@ -3,7 +3,7 @@ services:
     runtime: static
     name: switchforge-tools
     branch: main
-    buildCommand: npm install --global pnpm@11.0.0 && pnpm install --frozen-lockfile && pnpm build
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
     staticPublishPath: ./out
     envVars:
       - key: NODE_VERSION
