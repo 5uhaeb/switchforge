@@ -43,7 +43,12 @@ async function worker() {
         frame: response.headers.get('x-frame-options')?.toUpperCase() === 'DENY',
       };
       await response.body?.cancel();
-      results[index] = { path, status: response.status, checks, ok: Object.values(checks).every(Boolean) };
+      results[index] = {
+        path,
+        status: response.status,
+        checks,
+        ok: Object.values(checks).every(Boolean),
+      };
     } catch (error) {
       results[index] = { path, ok: false, error: String(error) };
     }
@@ -75,5 +80,5 @@ const summary = [
   ...failed.map((result) => '- ' + result.path + ': ' + JSON.stringify(result)),
 ].join('\n');
 await writeFile(output + '/catalog.md', summary + '\n');
-console.log(summary);
+process.stdout.write(summary + '\n');
 if (failed.length) process.exitCode = 1;
