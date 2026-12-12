@@ -3,6 +3,7 @@ import { categories } from '@/content/categories';
 import { toolPath } from '@/lib/tool';
 import { absoluteUrl, siteConfig } from '@/site.config';
 import { CategoryMark } from '@/site/CategoryIcon';
+import { DirectoryBrowser } from '@/site/DirectoryBrowser';
 import {
   breadcrumbSchema,
   JsonLd,
@@ -80,69 +81,71 @@ export default function AllToolsPage() {
         {s.allToolsLead(siteConfig.name)}
       </PageHeader>
 
-      <nav aria-labelledby="jump-to-category" className="mb-12">
-        <h2 id="jump-to-category" className="label-caps mb-3">
-          {s.jumpToCategory}
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {categories.map((category) => (
-            <li key={category.id}>
-              <a
-                href={`#${category.id}`}
-                className="flex h-9 items-center gap-2 rounded-md border border-line bg-surface pr-3 pl-1.5 text-[13px] font-medium text-ink-soft shade hover:border-line-strong hover:text-ink"
-              >
-                <CategoryMark id={category.id} size="sm" />
-                {category.name}
-                <span className="font-mono text-2xs text-ink-faint tabular">
-                  {toolCount(category.id)}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <DirectoryBrowser categories={categories.map(({ id, name }) => ({ id, name }))}>
+        <nav aria-labelledby="jump-to-category" className="mb-12">
+          <h2 id="jump-to-category" className="label-caps mb-3">
+            {s.jumpToCategory}
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {categories.map((category) => (
+              <li key={category.id}>
+                <a
+                  href={`#${category.id}`}
+                  className="flex h-9 items-center gap-2 rounded-md border border-line bg-surface pr-3 pl-1.5 text-[13px] font-medium text-ink-soft shade hover:border-line-strong hover:text-ink"
+                >
+                  <CategoryMark id={category.id} size="sm" />
+                  {category.name}
+                  <span className="font-mono text-2xs text-ink-faint tabular">
+                    {toolCount(category.id)}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-      <div className="flex flex-col gap-14">
-        {categories.map((category) => {
-          const tools = primaryToolsInCategory(category.id);
-          const presets = presetToolsInCategory(category.id);
-          return (
-            <section
-              key={category.id}
-              id={category.id}
-              aria-labelledby={`category-${category.id}`}
-              className="scroll-mt-20"
-            >
-              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <CategoryMark id={category.id} />
-                  <div>
-                    <h2
-                      id={`category-${category.id}`}
-                      className="text-lg font-semibold tracking-tight text-ink"
-                    >
-                      <Link href={`/${category.id}/`} className="hover:underline">
-                        {category.name}
-                      </Link>
-                    </h2>
-                    <p className="text-[13px] text-ink-soft">{category.blurb}</p>
+        <div className="flex flex-col gap-14">
+          {categories.map((category) => {
+            const tools = primaryToolsInCategory(category.id);
+            const presets = presetToolsInCategory(category.id);
+            return (
+              <section
+                key={category.id}
+                id={category.id}
+                aria-labelledby={`category-${category.id}`}
+                className="scroll-mt-20"
+              >
+                <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <CategoryMark id={category.id} />
+                    <div>
+                      <h2
+                        id={`category-${category.id}`}
+                        className="text-lg font-semibold tracking-tight text-ink"
+                      >
+                        <Link href={`/${category.id}/`} className="hover:underline">
+                          {category.name}
+                        </Link>
+                      </h2>
+                      <p className="text-[13px] text-ink-soft">{category.blurb}</p>
+                    </div>
                   </div>
+                  <span className="font-mono text-xs text-ink-faint tabular">
+                    {s.categoryCounts(tools.length, presets.length)}
+                  </span>
                 </div>
-                <span className="font-mono text-xs text-ink-faint tabular">
-                  {s.categoryCounts(tools.length, presets.length)}
-                </span>
-              </div>
-              <ToolList tools={tools} />
-              {presets.length > 0 ? (
-                <div className="mt-3 grid gap-x-5 gap-y-2 px-1 md:grid-cols-[8.5rem_minmax(0,1fr)] md:items-baseline">
-                  <h3 className="label-caps">{s.quickShortcuts}</h3>
-                  <ShortcutChips tools={presets} />
-                </div>
-              ) : null}
-            </section>
-          );
-        })}
-      </div>
+                <ToolList tools={tools} />
+                {presets.length > 0 ? (
+                  <div className="mt-3 grid gap-x-5 gap-y-2 px-1 md:grid-cols-[8.5rem_minmax(0,1fr)] md:items-baseline">
+                    <h3 className="label-caps">{s.quickShortcuts}</h3>
+                    <ShortcutChips tools={presets} />
+                  </div>
+                ) : null}
+              </section>
+            );
+          })}
+        </div>
+      </DirectoryBrowser>
 
       <JsonLd
         data={{
